@@ -124,7 +124,7 @@ This is a complete business solution for **Bluemoon Production**, a music produc
 ## 📁 Folder Structure
 
 ```
-BM-Producrion/
+bluemoon-production/
 │
 ├── index.html                        # Main landing page
 │
@@ -599,7 +599,7 @@ window.innerWidth;                         // Check viewport
 
 ### Option 1: GitHub Pages (Free)
 ```bash
-cd /path/to/BM-Producrion
+cd /path/to/bluemoon-production
 git init
 git add .
 git commit -m "Initial commit"
