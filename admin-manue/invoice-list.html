@@ -12,8 +12,9 @@
     <link rel="stylesheet" href="../css/animations.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- 3D CDNs -->
-    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-    <script src="https://cdn.skypack.dev/gsap@3.12.5"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <link rel="stylesheet" href="../css/admin.css">
 </head>
 
@@ -21,7 +22,7 @@
     <!-- Admin Sidebar -->
     <nav class="admin-sidebar" id="adminSidebar">
         <div class="admin-sidebar-header">
-            <i class="fas fa-moon logo-icon"></i>
+            <img src="../images/bm_favicon.png" class="sidebar-favicon" alt="BM">
         </div>
         <ul class="admin-menu">
             <li class="admin-menu-item">
@@ -36,48 +37,102 @@
                     <span class="text">View Invoices</span>
                 </a>
             </li>
+            <li class="admin-menu-item">
+                <a href="first-email.html">
+                    <i class="fas fa-envelope-open-text icon"></i>
+                    <span class="text">First Email</span>
+                </a>
+            </li>
         </ul>
     </nav>
 
     <div class="top-nav-bar">
-        <a href="../index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Home</a>
+        <div class="top-nav-left">
+            <a href="../index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Home</a>
+            <a href="invoice.html" class="back-btn"><i class="fas fa-file-invoice-dollar"></i> New Invoice</a>
+        </div>
         <div class="nav-logo">
             <img class="invoice-logo" src="../images/bluemoon_production.gif" alt="Bluemoon Production"
                 onerror="this.style.display='none'">
         </div>
     </div>
 
-    <div class="invoice-list-header">
-        <div class="container">
-            <h1>📋 Invoice List</h1>
-            <p>Manage all your invoices</p>
+    <div class="page-header">
+        <h1><i class="fas fa-list-alt"></i> Invoice List</h1>
+        <p>Manage all your invoices</p>
+    </div>
+        <div class="date-filter-bar">
+            <div class="date-filter-group">
+                <label for="filterFrom">From</label>
+                <input type="date" id="filterFrom">
+            </div>
+            <div class="date-filter-group">
+                <label for="filterTo">To</label>
+                <input type="date" id="filterTo">
+            </div>
+            <div class="date-filter-group">
+                <label for="filterStatus">Status</label>
+                <select id="filterStatus">
+                    <option value="all">All</option>
+                    <option value="Generated">Generated</option>
+                    <option value="Paid">Paid</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+            <button class="filter-apply-btn" onclick="applyDateFilter()">Apply</button>
+            <button class="filter-clear-btn" onclick="clearDateFilter()">Clear</button>
         </div>
     </div>
 
 
     <div class="invoice-list-container">
         <!-- Stats Grid -->
+        <!-- Row 1: counts -->
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-number" id="totalInvoices">0</div>
-                <div>Total Invoices</div>
+                <div class="stat-label">Total Invoices</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-number" id="totalAmount">₹0</div>
-                <div>Total Amount</div>
+            <div class="stat-card stat-paid">
+                <div class="stat-number" id="paidCount">0</div>
+                <div class="stat-label">Paid</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-number" id="paidInvoices">0</div>
-                <div>Paid</div>
+            <div class="stat-card stat-pending">
+                <div class="stat-number" id="pendingCount">0</div>
+                <div class="stat-label">Pending</div>
             </div>
+            <div class="stat-card stat-generated">
+                <div class="stat-number" id="generatedCount">0</div>
+                <div class="stat-label">Generated</div>
+            </div>
+        </div>
+        <!-- Row 2: amounts -->
+        <div class="stats-grid stats-grid-amounts">
             <div class="stat-card">
-                <div class="stat-number" id="pendingInvoices">0</div>
-                <div>Pending</div>
+                <div class="stat-number stat-number-sm" id="totalAmount">₹0</div>
+                <div class="stat-label">Total Amount</div>
+            </div>
+            <div class="stat-card stat-paid">
+                <div class="stat-number stat-number-sm" id="paidAmount">₹0</div>
+                <div class="stat-label">Paid Amount</div>
+            </div>
+            <div class="stat-card stat-pending">
+                <div class="stat-number stat-number-sm" id="pendingAmount">₹0</div>
+                <div class="stat-label">Pending Amount</div>
+            </div>
+            <div class="stat-card stat-generated">
+                <div class="stat-number stat-number-sm" id="generatedAmount">₹0</div>
+                <div class="stat-label">Generated Amount</div>
             </div>
         </div>
 
         <!-- Invoice Grid -->
         <div id="invoiceList"></div>
+        <div id="listLoader" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:16px">
+            <div class="list-spinner"></div>
+            <p style="color:#fff;font-family:'Orbitron',sans-serif;font-size:0.9rem;letter-spacing:2px">LOADING...</p>
+        </div>
         <div id="noInvoices" class="no-invoices" style="display: none;">
             <i class="fas fa-inbox" style="font-size: 4rem; color: #ccc; margin-bottom: 20px;"></i>
             <h2>No Invoices Found</h2>
@@ -93,7 +148,8 @@
     <script src="../js/utils.js"></script>
     <script src="../js/theme.js"></script>
     <script src="../js/three-setup.js"></script>
-    <script src="../js/main.js"></script>
+    <script src="../js/animations.js"></script>
+    <script src="../js/admin-sidebar.js"></script>
     <script>
         // Init 3D scene for list
         document.addEventListener('DOMContentLoaded', () => {
@@ -103,7 +159,6 @@
         });
     </script>
     <script src="../js/invoice-list.js"></script>
-    <script src="../js/animations.js"></script>
 </body>
 
 </html>
